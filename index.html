@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>شبكات الأشكال ثلاثية الأبعاد</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap');
+
+  :root {
+    --bg: #0a0c14;
+    --surface: #111422;
+    --surface2: #1a1f35;
+    --border: #2a3050;
+    --accent: #4fc3f7;
+    --accent2: #f9a825;
+    --accent3: #66bb6a;
+    --text: #e8eaf6;
+    --text-muted: #7986cb;
+    --fold-color: #ff7043;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79,195,247,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,195,247,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    position: relative;
+    z-index: 1;
+    padding: 24px 32px 20px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(79,195,247,0.05) 0%, transparent 100%);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  header .icon {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--accent), #1a6fa8);
+    border-radius: 12px;
+    display: grid; place-items: center;
+    font-size: 22px;
+    box-shadow: 0 0 20px rgba(79,195,247,0.3);
+    flex-shrink: 0;
+  }
+
+  header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  header p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    min-height: calc(100vh - 80px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+  }
+
+  .shape-tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--surface2);
+    padding: 4px;
+    border-radius: 12px;
+  }
+
+  .shape-tab {
+    flex: 1;
+    padding: 8px 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .shape-tab .tab-icon { font-size: 18px; }
+
+  .shape-tab.active {
+    background: var(--accent);
+    color: #0a0c14;
+    font-weight: 700;
+    box-shadow: 0 2px 12px rgba(79,195,247,0.4);
+  }
+
+  .control-group {
+    background: var(--surface2);
+    border-radius: 12px;
+    padding: 14px;
+    border: 1px solid var(--border);
+  }
+
+  .control-group-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .control-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .control-row:last-child { margin-bottom: 0; }
+
+  .control-label {
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .control-value {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 32px;
+    text-align: center;
+    background: rgba(79,195,247,0.1);
+    border-radius: 6px;
+    padding: 2px 8px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    margin-top: 6px;
+    appearance: none;
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px; height: 16px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(79,195,247,0.5);
+  }
+
+  .fold-btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .fold-btn.fold {
+    background: linear-gradient(135deg, var(--accent2), #e65100);
+    color: white;
+    box-shadow: 0 4px 16px rgba(249,168,37,0.3);
+  }
+
+  .fold-btn.unfold {
+    background: linear-gradient(135deg, var(--accent3), #2e7d32);
+    color: white;
+    box-shadow: 0 4px 16px rgba(102,187,106,0.3);
+  }
+
+  .fold-btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+  .fold-btn:active { transform: translateY(0); }
+
+  .progress-wrap {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .progress-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.05s;
+    width: 0%;
+  }
+
+  .info-box {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  .info-box strong { color: var(--accent); font-size: 13px; }
+
+  /* CANVAS AREA */
+  .canvas-area {
+    background: var(--bg);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  .canvas-label {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: rgba(10,12,20,0.8);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+    backdrop-filter: blur(8px);
+  }
+
+  .canvas-label span {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* Drag hint */
+  .drag-hint {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(79,195,247,0.12);
+    border: 1px solid rgba(79,195,247,0.3);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 12px;
+    color: var(--accent);
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+    transition: opacity 0.5s;
+    white-space: nowrap;
+  }
+
+  .drag-hint.hidden { opacity: 0; }
+
+  canvas { cursor: grab; }
+  canvas.dragging { cursor: grabbing; }
+
+  /* Reset view button */
+  .reset-view-btn {
+    position: absolute;
+    bottom: 60px;
+    left: 16px;
+    background: rgba(10,12,20,0.85);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    font-family: 'Tajawal', sans-serif;
+    transition: all 0.2s;
+  }
+  .reset-view-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* Legend */
+  .legend {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    display: flex;
+    gap: 12px;
+    background: rgba(10,12,20,0.8);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    backdrop-filter: blur(8px);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .legend-line {
+    width: 20px; height: 2px;
+    border-radius: 2px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="icon">⬡</div>
+  <div>
+    <h1>شبكات الأشكال ثلاثية الأبعاد</h1>
+    <p>استكشف وافهم بناء الأجسام الهندسية من خلال شبكاتها المنبسطة</p>
+  </div>
+</header>
+
+<div class="app">
+  <div class="sidebar">
+    <!-- Shape tabs -->
+    <div class="shape-tabs">
+      <button class="shape-tab active" onclick="setShape('pyramid')" id="tab-pyramid">
+        <span class="tab-icon">△</span>
+        هرم
+      </button>
+      <button class="shape-tab" onclick="setShape('prism')" id="tab-prism">
+        <span class="tab-icon">▬</span>
+        منشور
+      </button>
+      <button class="shape-tab" onclick="setShape('cube')" id="tab-cube">
+        <span class="tab-icon">□</span>
+        مكعب
+      </button>
+    </div>
+
+    <!-- Controls for pyramid/prism -->
+    <div class="control-group" id="poly-controls">
+      <div class="control-group-title">⚙ ضبط القاعدة</div>
+      <div class="control-row">
+        <span class="control-label">عدد الأوجه</span>
+        <span class="control-value" id="faces-val">4</span>
+      </div>
+      <input type="range" id="faces-slider" min="3" max="10" value="4"
+             oninput="updateFaces(this.value)">
+    </div>
+
+    <!-- Size control -->
+    <div class="control-group">
+      <div class="control-group-title">📐 الحجم</div>
+      <div class="control-row">
+        <span class="control-label">حجم الشبكة</span>
+        <span class="control-value" id="size-val">1.0×</span>
+      </div>
+      <input type="range" id="size-slider" min="5" max="15" value="10"
+             oninput="updateSize(this.value)">
+    </div>
+
+    <!-- Fold progress -->
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>تقدم الطي</span>
+        <span id="fold-pct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Fold button -->
+    <button class="fold-btn fold" id="fold-btn" onclick="toggleFold()">
+      <span>▲</span> طي الشبكة
+    </button>
+
+    <!-- Info -->
+    <div class="info-box" id="info-box">
+      <strong>الهرم الرباعي</strong><br>
+      القاعدة: مربع (4 أضلاع)<br>
+      الأوجه الجانبية: 4 مثلثات<br>
+      الرؤوس: 5 · الحواف: 8
+    </div>
+  </div>
+
+  <div class="canvas-area">
+    <canvas id="netCanvas"></canvas>
+    <div class="canvas-label">
+      الوضع: <span id="mode-label">منبسطة</span>
+    </div>
+    <div class="drag-hint" id="drag-hint">🖱 اسحب لتدوير الشكل</div>
+    <button class="reset-view-btn" id="reset-view-btn" onclick="resetView()" style="display:none">↺ إعادة الزاوية</button>
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-line" style="background:#4fc3f7"></div>
+        وجه القاعدة
+      </div>
+      <div class="legend-item">
+        <div class="legend-line" style="background:#f9a825"></div>
+        الأوجه الجانبية
+      </div>
+      <div class="legend-item">
+        <div class="legend-line" style="background:#ff7043; border-top: 2px dashed #ff7043; height:0"></div>
+        خطوط الطي
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('netCanvas');
+const ctx = canvas.getContext('2d');
+
+let currentShape = 'pyramid';
+let numFaces = 4;
+let scaleFactor = 10;
+let foldProgress = 0; // 0 = flat, 1 = fully folded
+let animating = false;
+let animDir = 1; // 1 = folding, -1 = unfolding
+let animId = null;
+
+// ─── 3D Rotation State ─────────────────────────────────────────────────────
+let rotX = -0.35; // pitch (up/down)
+let rotY = 0.5;   // yaw (left/right)
+let isDragging = false;
+let lastMouseX = 0, lastMouseY = 0;
+let dragHintHidden = false;
+
+// Rotation matrix: apply rotX and rotY to a 3D point → returns [x2d, y2d, z]
+function rotate3D(x, y, z) {
+  // Rotate around Y axis (yaw)
+  const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+  const x1 = x * cosY + z * sinY;
+  const z1 = -x * sinY + z * cosY;
+  // Rotate around X axis (pitch)
+  const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+  const y2 = y * cosX - z1 * sinX;
+  const z2 = y * sinX + z1 * cosX;
+  return [x1, y2, z2]; // z2 used for depth sorting
+}
+
+function project(x3, y3, z3, cx, cy, scale) {
+  // Simple perspective projection
+  const fov = 700;
+  const depth = fov + z3 * scale * 0.4;
+  const px = cx + (x3 * scale * fov) / depth;
+  const py = cy + (y3 * scale * fov) / depth;
+  return [px, py, z3];
+}
+
+// ─── Drag to rotate ────────────────────────────────────────────────────────
+function hideDragHint() {
+  if (!dragHintHidden) {
+    dragHintHidden = true;
+    document.getElementById('drag-hint').classList.add('hidden');
+  }
+}
+
+function resetView() {
+  rotX = -0.35;
+  rotY = 0.5;
+  draw();
+}
+
+canvas.addEventListener('mousedown', e => {
+  if (foldProgress < 0.01) return;
+  isDragging = true;
+  lastMouseX = e.clientX;
+  lastMouseY = e.clientY;
+  canvas.classList.add('dragging');
+  hideDragHint();
+});
+
+canvas.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  const dx = e.clientX - lastMouseX;
+  const dy = e.clientY - lastMouseY;
+  rotY += dx * 0.008;
+  rotX += dy * 0.008;
+  rotX = Math.max(-Math.PI/2, Math.min(Math.PI/2, rotX));
+  lastMouseX = e.clientX;
+  lastMouseY = e.clientY;
+  draw();
+});
+
+canvas.addEventListener('mouseup', () => {
+  isDragging = false;
+  canvas.classList.remove('dragging');
+});
+canvas.addEventListener('mouseleave', () => {
+  isDragging = false;
+  canvas.classList.remove('dragging');
+});
+
+// Touch support
+canvas.addEventListener('touchstart', e => {
+  if (foldProgress < 0.01) return;
+  e.preventDefault();
+  isDragging = true;
+  lastMouseX = e.touches[0].clientX;
+  lastMouseY = e.touches[0].clientY;
+  hideDragHint();
+}, { passive: false });
+
+canvas.addEventListener('touchmove', e => {
+  if (!isDragging) return;
+  e.preventDefault();
+  const dx = e.touches[0].clientX - lastMouseX;
+  const dy = e.touches[0].clientY - lastMouseY;
+  rotY += dx * 0.008;
+  rotX += dy * 0.008;
+  rotX = Math.max(-Math.PI/2, Math.min(Math.PI/2, rotX));
+  lastMouseX = e.touches[0].clientX;
+  lastMouseY = e.touches[0].clientY;
+  draw();
+}, { passive: false });
+
+canvas.addEventListener('touchend', () => { isDragging = false; });
+
+// ─── Resize canvas ────────────────────────────────────────────────────────
+function resizeCanvas() {
+  const area = document.querySelector('.canvas-area');
+  canvas.width = area.clientWidth;
+  canvas.height = area.clientHeight;
+  draw();
+}
+window.addEventListener('resize', resizeCanvas);
+
+// ─── Shape switching ───────────────────────────────────────────────────────
+function setShape(shape) {
+  currentShape = shape;
+  ['pyramid','prism','cube'].forEach(s => {
+    document.getElementById('tab-'+s).classList.toggle('active', s === shape);
+  });
+  document.getElementById('poly-controls').style.display =
+    shape === 'cube' ? 'none' : 'block';
+  foldProgress = 0;
+  rotX = -0.35; rotY = 0.5;
+  dragHintHidden = false;
+  updateFoldUI();
+  updateInfo();
+  draw();
+}
+
+function updateFaces(v) {
+  numFaces = parseInt(v);
+  document.getElementById('faces-val').textContent = numFaces;
+  foldProgress = 0;
+  rotX = -0.35; rotY = 0.5;
+  dragHintHidden = false;
+  updateFoldUI();
+  updateInfo();
+  draw();
+}
+
+function updateSize(v) {
+  scaleFactor = parseInt(v);
+  document.getElementById('size-val').textContent = (scaleFactor/10).toFixed(1) + '×';
+  draw();
+}
+
+// ─── Fold animation ────────────────────────────────────────────────────────
+function toggleFold() {
+  if (animating) return;
+  animDir = foldProgress < 0.5 ? 1 : -1;
+  animating = true;
+  animate();
+}
+
+function animate() {
+  foldProgress += animDir * 0.02;
+  foldProgress = Math.max(0, Math.min(1, foldProgress));
+  updateFoldUI();
+  draw();
+  if (foldProgress > 0 && foldProgress < 1) {
+    animId = requestAnimationFrame(animate);
+  } else {
+    animating = false;
+  }
+}
+
+function updateFoldUI() {
+  const pct = Math.round(foldProgress * 100);
+  document.getElementById('fold-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+  const btn = document.getElementById('fold-btn');
+  const label = document.getElementById('mode-label');
+  const hint = document.getElementById('drag-hint');
+  const resetBtn = document.getElementById('reset-view-btn');
+  if (foldProgress >= 1) {
+    btn.className = 'fold-btn unfold';
+    btn.innerHTML = '<span>▽</span> فتح الشبكة';
+    label.textContent = 'مطوية';
+    if (!dragHintHidden) hint.classList.remove('hidden');
+    else hint.classList.add('hidden');
+    resetBtn.style.display = 'block';
+  } else if (foldProgress <= 0) {
+    btn.className = 'fold-btn fold';
+    btn.innerHTML = '<span>▲</span> طي الشبكة';
+    label.textContent = 'منبسطة';
+    hint.classList.add('hidden');
+    resetBtn.style.display = 'none';
+  } else {
+    btn.className = 'fold-btn fold';
+    btn.innerHTML = '<span>⟳</span> جاري الطي...';
+    label.textContent = 'تحرك...';
+    hint.classList.add('hidden');
+    resetBtn.style.display = 'none';
+  }
+}
+
+// ─── Info box ──────────────────────────────────────────────────────────────
+const shapeNames = ['','','','مثلثي','رباعي','خماسي','سداسي','سباعي','ثماني','تساعي','عشاري'];
+function updateInfo() {
+  const box = document.getElementById('info-box');
+  const n = numFaces;
+  const baseName = n <= 10 ? shapeNames[n] : n+'-ضلعي';
+  if (currentShape === 'pyramid') {
+    box.innerHTML = `<strong>الهرم ال${baseName}</strong><br>
+      القاعدة: مضلع ${baseName} (${n} أضلاع)<br>
+      الأوجه الجانبية: ${n} مثلثات<br>
+      الرؤوس: ${n+1} · الحواف: ${2*n}`;
+  } else if (currentShape === 'prism') {
+    box.innerHTML = `<strong>المنشور ال${baseName}</strong><br>
+      القاعدتان: مضلع ${baseName} (${n} أضلاع)<br>
+      الأوجه الجانبية: ${n} مستطيلات<br>
+      الرؤوس: ${2*n} · الحواف: ${3*n}`;
+  } else {
+    box.innerHTML = `<strong>المكعب</strong><br>
+      القاعدتان: مربعان<br>
+      الأوجه الجانبية: 4 مربعات<br>
+      الرؤوس: 8 · الحواف: 12`;
+  }
+}
+
+// ─── Drawing helpers ───────────────────────────────────────────────────────
+function polygon(cx, cy, r, n, rot=0) {
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = rot + (2*Math.PI*i/n) - Math.PI/2;
+    pts.push([cx + r*Math.cos(a), cy + r*Math.sin(a)]);
+  }
+  return pts;
+}
+
+function drawPoly(pts, fill, stroke, lineW=2, dashed=false) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lineW;
+    if (dashed) ctx.setLineDash([6,4]);
+    else ctx.setLineDash([]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+function drawQuad(x1,y1,x2,y2,x3,y3,x4,y4, fill, stroke, lineW=2) {
+  ctx.beginPath();
+  ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+  ctx.lineTo(x3,y3); ctx.lineTo(x4,y4);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineW; ctx.stroke(); }
+}
+
+// Lerp helper
+function lerp(a, b, t) { return a + (b-a)*t; }
+function lerpPt(p1, p2, t) { return [lerp(p1[0],p2[0],t), lerp(p1[1],p2[1],t)]; }
+
+// ─── MAIN DRAW ─────────────────────────────────────────────────────────────
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const cx = canvas.width/2, cy = canvas.height/2;
+  const S = scaleFactor * 4; // base unit
+
+  if (currentShape === 'cube') drawCubeNet(cx, cy, S);
+  else if (currentShape === 'pyramid') drawPyramidNet(cx, cy, S);
+  else drawPrismNet(cx, cy, S);
+}
+
+// ─── CUBE NET ──────────────────────────────────────────────────────────────
+function drawCubeNet(cx, cy, S) {
+  const s = S * 2.8;
+  const p = foldProgress;
+
+  if (p < 0.01) {
+    // Draw flat cross net
+    const faces = [
+      [cx-s,   cy-s,   cx,   cy-s,   cx,   cy,   cx-s,   cy],   // left
+      [cx,     cy-2*s, cx+s, cy-2*s, cx+s, cy-s, cx,     cy-s], // top
+      [cx,     cy-s,   cx+s, cy-s,   cx+s, cy,   cx,     cy],   // front (center-top)
+      [cx,     cy,     cx+s, cy,     cx+s, cy+s, cx,     cy+s], // bottom
+      [cx,     cy+s,   cx+s, cy+s,   cx+s, cy+2*s, cx,   cy+2*s], // back
+      [cx+s,   cy-s,   cx+2*s, cy-s, cx+2*s, cy, cx+s,   cy],  // right
+    ];
+    const colors = [
+      'rgba(79,195,247,0.18)','rgba(249,168,37,0.18)','rgba(79,195,247,0.28)',
+      'rgba(249,168,37,0.18)','rgba(102,187,106,0.18)','rgba(249,168,37,0.18)'
+    ];
+    const strokes = ['#4fc3f7','#f9a825','#4fc3f7','#f9a825','#66bb6a','#f9a825'];
+    faces.forEach((f, i) => {
+      drawQuad(f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7], colors[i], strokes[i], 2);
+      // fold lines dashed
+      ctx.beginPath();
+      ctx.moveTo(f[0],f[1]); ctx.lineTo(f[2],f[3]);
+      ctx.lineTo(f[4],f[5]); ctx.lineTo(f[6],f[7]);
+      ctx.closePath();
+      ctx.setLineDash([5,4]);
+      ctx.strokeStyle = 'rgba(255,112,67,0.4)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+    drawLabel(cx+s*0.5, cy-1.5*s, 'القمة','#f9a825');
+    drawLabel(cx+s*0.5, cy+1.5*s, 'القاعدة','#66bb6a');
+    drawLabel(cx-s*0.5, cy+s*0.1, 'اليسار','#4fc3f7');
+    drawLabel(cx+1.5*s, cy+s*0.1, 'اليمين','#f9a825');
+    drawLabel(cx+s*0.5, cy+s*0.6, 'الأمام','#4fc3f7');
+    drawLabel(cx+s*0.5, cy+2*s-s*0.4, 'الخلف','#66bb6a');
+  } else {
+    drawCubeFolding(cx, cy, s, p);
+  }
+}
+
+function drawCubeFolding(cx, cy, s, p) {
+  const ease = p < 1 ? p : 1;
+  const sc = s * 1.4; // half-size of cube
+  const h = sc;
+
+  // 8 vertices of unit cube centered at origin
+  const raw = [
+    [-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1], // back face
+    [-1,-1, 1],[1,-1, 1],[1,1, 1],[-1,1, 1]  // front face
+  ];
+
+  // Project all 8 vertices
+  const verts = raw.map(([x,y,z]) => {
+    const [rx,ry,rz] = rotate3D(x*h*0.5, y*h*0.5, z*h*0.5);
+    return project(rx, ry, rz, cx, cy, 1);
+  });
+
+  // 6 faces: vertex indices, fill color, stroke
+  const faces3d = [
+    { idx:[4,5,6,7], fill:'rgba(79,195,247,0.32)', stroke:'#4fc3f7', label:'أمام' },
+    { idx:[0,3,2,1], fill:'rgba(79,195,247,0.14)', stroke:'#4fc3f7', label:'خلف' },
+    { idx:[3,7,6,2], fill:'rgba(249,168,37,0.28)', stroke:'#f9a825', label:'قمة' },
+    { idx:[0,1,5,4], fill:'rgba(249,168,37,0.14)', stroke:'#f9a825', label:'قاعدة' },
+    { idx:[1,2,6,5], fill:'rgba(102,187,106,0.28)', stroke:'#66bb6a', label:'يمين' },
+    { idx:[0,4,7,3], fill:'rgba(102,187,106,0.14)', stroke:'#66bb6a', label:'يسار' },
+  ];
+
+  // Compute face center Z for depth sorting
+  const facesWithDepth = faces3d.map(f => {
+    const z = f.idx.reduce((s,i) => s + verts[i][2], 0) / 4;
+    return { ...f, depth: z };
+  });
+  facesWithDepth.sort((a,b) => a.depth - b.depth); // back to front
+
+  ctx.save();
+  ctx.globalAlpha = ease;
+  facesWithDepth.forEach(f => {
+    const pts = f.idx.map(i => verts[i]);
+    // Face normal for basic lighting
+    const nx = (pts[1][0]-pts[0][0]), ny = (pts[1][1]-pts[0][1]);
+    const mx = (pts[2][0]-pts[0][0]), my = (pts[2][1]-pts[0][1]);
+    const cross = nx*my - ny*mx;
+    if (cross < 0) return; // back-face culling
+
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    pts.slice(1).forEach(p => ctx.lineTo(p[0],p[1]));
+    ctx.closePath();
+    ctx.fillStyle = f.fill;
+    ctx.fill();
+    ctx.strokeStyle = f.stroke;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Label on visible front-ish faces
+    if (cross > 100 && ease > 0.7) {
+      const lx = pts.reduce((s,p)=>s+p[0],0)/pts.length;
+      const ly = pts.reduce((s,p)=>s+p[1],0)/pts.length;
+      ctx.globalAlpha = Math.min(1, (ease-0.7)*3.3);
+      drawLabel(lx, ly, f.label, f.stroke);
+      ctx.globalAlpha = ease;
+    }
+  });
+  ctx.restore();
+
+  if (ease > 0.9) {
+    ctx.globalAlpha = (ease-0.9)*10;
+    drawLabel(cx, cy - h*0.9, 'مكعب مكتمل ✓', '#4fc3f7');
+    ctx.globalAlpha = 1;
+  }
+}
+
+// ─── PYRAMID NET ───────────────────────────────────────────────────────────
+function drawPyramidNet(cx, cy, S) {
+  const n = numFaces;
+  const r = S * 2.2; // circumradius of base
+  const slantH = r * 1.6; // height of triangular face
+  const p = foldProgress;
+
+  const baseRot = -Math.PI/2 + (n%2===0 ? Math.PI/n : 0);
+  const basePts = polygon(cx, cy, r, n, baseRot);
+
+  if (p < 0.01) {
+    // Flat net: base + triangles fanned out
+    // Draw base
+    drawPoly(basePts, 'rgba(79,195,247,0.2)', '#4fc3f7', 2.5);
+
+    for (let i = 0; i < n; i++) {
+      const p1 = basePts[i];
+      const p2 = basePts[(i+1)%n];
+      const mx = (p1[0]+p2[0])/2;
+      const my = (p1[1]+p2[1])/2;
+      const dx = mx - cx, dy = my - cy;
+      const len = Math.hypot(dx, dy);
+      const outNx = dx/len, outNy = dy/len;
+      const apex = [mx + outNx*slantH, my + outNy*slantH];
+
+      // Triangle
+      drawPoly([p1, p2, apex], 'rgba(249,168,37,0.2)', '#f9a825', 2);
+
+      // Fold line (edge of base)
+      ctx.beginPath();
+      ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]);
+      ctx.setLineDash([5,4]);
+      ctx.strokeStyle = 'rgba(255,112,67,0.6)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Apex dot
+      ctx.beginPath();
+      ctx.arc(apex[0], apex[1], 4, 0, Math.PI*2);
+      ctx.fillStyle = '#f9a825';
+      ctx.fill();
+    }
+
+    // Base label
+    drawLabel(cx, cy, 'القاعدة', '#4fc3f7');
+    drawLabel(cx, cy - r - slantH*0.5, 'أوجه جانبية', '#f9a825');
+
+  } else {
+    // Folding + fully folded: draw 3D pyramid with rotation
+    const ease = smoothstep(p);
+    const r3d = S * 2.2 * 0.8;
+    const pyramidH = r3d * 1.2;
+
+    // Build 3D vertices
+    // Base polygon in XZ plane (Y=0 is bottom), apex at Y=-pyramidH (up in screen)
+    const baseAngle = -Math.PI/2 + (n%2===0 ? Math.PI/n : 0);
+    const base3D = [];
+    for (let i = 0; i < n; i++) {
+      const a = baseAngle + (2*Math.PI*i/n);
+      base3D.push([Math.cos(a)*r3d, pyramidH*0.5, Math.sin(a)*r3d]);
+    }
+    const apex3D = [0, -pyramidH*0.5, 0];
+
+    // Project vertices
+    const projBase = base3D.map(([x,y,z]) => {
+      // Lerp from flat to 3D
+      const fx = x, fy = 0, fz = z * (1 - ease) * 2; // flat: all y=0
+      const rx3 = lerp(fx, x, ease);
+      const ry3 = lerp(fy, y, ease);
+      const rz3 = lerp(fz, z, ease);
+      const [rx,ry,rz] = rotate3D(rx3, ry3, rz3);
+      return project(rx, ry, rz, cx, cy, 1);
+    });
+
+    const apexEased = [0, lerp(0, apex3D[1], ease), 0];
+    const [arx,ary,arz] = rotate3D(...apexEased);
+    const projApex = project(arx, ary, arz, cx, cy, 1);
+
+    // Build faces: triangular sides + base
+    const faces3dPyr = [];
+
+    // Side triangular faces
+    for (let i = 0; i < n; i++) {
+      const p1 = projBase[i];
+      const p2 = projBase[(i+1)%n];
+      const pa = projApex;
+      const depth = (p1[2]+p2[2]+pa[2])/3;
+      faces3dPyr.push({ pts:[p1,p2,pa], depth, fill:'rgba(249,168,37,0.28)', stroke:'#f9a825', label:'وجه جانبي' });
+    }
+
+    // Base polygon
+    const baseDepth = projBase.reduce((s,p)=>s+p[2],0)/n;
+    faces3dPyr.push({ pts:projBase, depth: baseDepth, fill:'rgba(79,195,247,0.22)', stroke:'#4fc3f7', label:'القاعدة' });
+
+    // Sort back to front
+    faces3dPyr.sort((a,b) => a.depth - b.depth);
+
+    faces3dPyr.forEach(f => {
+      const pts = f.pts;
+      // Back-face culling
+      const v1x = pts[1][0]-pts[0][0], v1y = pts[1][1]-pts[0][1];
+      const v2x = pts[2][0]-pts[0][0], v2y = pts[2][1]-pts[0][1];
+      const cross = v1x*v2y - v1y*v2x;
+      if (cross < 0 && f.pts.length === 3) return;
+
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      pts.slice(1).forEach(p => ctx.lineTo(p[0],p[1]));
+      ctx.closePath();
+      ctx.fillStyle = f.fill;
+      ctx.fill();
+      ctx.strokeStyle = f.stroke;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      if (ease > 0.85 && cross > 0) {
+        const lx = pts.reduce((s,p)=>s+p[0],0)/pts.length;
+        const ly = pts.reduce((s,p)=>s+p[1],0)/pts.length;
+        drawLabel(lx, ly, f.label, f.stroke);
+      }
+    });
+
+    // Apex dot
+    if (ease > 0.8) {
+      ctx.beginPath();
+      ctx.arc(projApex[0], projApex[1], 5, 0, Math.PI*2);
+      ctx.fillStyle = '#f9a825';
+      ctx.fill();
+    }
+    if (p > 0.9) drawLabel(cx, cy - pyramidH*0.8, 'هرم مكتمل ✓', '#f9a825');
+  }
+}
+
+// ─── PRISM NET ─────────────────────────────────────────────────────────────
+function drawPrismNet(cx, cy, S) {
+  const n = numFaces;
+  const r = S * 1.8;
+  const rectH = r * 1.4; // height of side rectangles
+  const p = foldProgress;
+
+  const baseRot = -Math.PI/2 + (n%2===0 ? Math.PI/n : 0);
+  const base1Pts = polygon(0, 0, r, n, baseRot); // relative
+
+  // Side length of polygon
+  const sideLen = 2 * r * Math.sin(Math.PI/n);
+
+  if (p < 0.01) {
+    // Flat net layout:
+    // Strip of n side rectangles, with the two bases each attached to
+    // the TOP and BOTTOM edges of the FIRST rectangle (face 0).
+
+    const totalW = sideLen * n;
+    const stripLeft = cx - totalW/2;
+    const stripTop = cy - rectH/2;
+
+    // ── Side rectangles ──────────────────────────────────────────────
+    for (let i = 0; i < n; i++) {
+      const rx = stripLeft + i * sideLen;
+      const ry = stripTop;
+      drawQuad(rx, ry, rx+sideLen, ry, rx+sideLen, ry+rectH, rx, ry+rectH,
+        'rgba(249,168,37,0.2)', '#f9a825', 2);
+      // vertical fold lines between rectangles
+      if (i > 0) {
+        ctx.beginPath();
+        ctx.moveTo(rx, ry); ctx.lineTo(rx, ry+rectH);
+        ctx.setLineDash([5,4]);
+        ctx.strokeStyle = 'rgba(255,112,67,0.6)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    // ── The shared edge of face-0 is its top side:
+    //    x ∈ [stripLeft, stripLeft+sideLen], y = stripTop
+    //    We need to place the polygon so that ONE of its edges
+    //    coincides exactly with that segment.
+    //
+    // Strategy: find the polygon edge whose midpoint should land at
+    // the midpoint of the rectangle's top edge, and rotate/translate
+    // accordingly.
+    //
+    // For an n-gon we'll use edge 0→1 (bottom edge in standard orientation)
+    // as the attachment edge.  The polygon is already centered at origin in
+    // base1Pts; compute that edge's midpoint and the polygon's own centroid
+    // offset so the edge aligns with the strip edge.
+
+    // Attachment edge midpoint on the strip (top of face-0)
+    const attachTopX = stripLeft + sideLen / 2;
+    const attachTopY = stripTop;
+
+    // Edge 0→1 midpoint in polygon-local coords
+    const e0 = base1Pts[0], e1 = base1Pts[1];
+    const edgeMidX = (e0[0]+e1[0])/2;
+    const edgeMidY = (e0[1]+e1[1])/2;
+
+    // Angle of that edge in local coords
+    const edgeAngle = Math.atan2(e1[1]-e0[1], e1[0]-e0[0]);
+    // We want the edge to be horizontal (angle 0), so rotate by -edgeAngle
+    const cosA = Math.cos(-edgeAngle), sinA = Math.sin(-edgeAngle);
+
+    function rotPt(pt) {
+      return [
+        pt[0]*cosA - pt[1]*sinA,
+        pt[0]*sinA + pt[1]*cosA
+      ];
+    }
+
+    // Rotate all polygon points so the attachment edge becomes horizontal
+    const rotPoly = base1Pts.map(rotPt);
+    const rotEdgeMid = rotPt([edgeMidX, edgeMidY]);
+
+    // The rotated edge will be at the TOP of the polygon (it should face down
+    // toward the strip).  After rotation, edge midpoint Y should be the MAX Y
+    // (bottom of polygon) so it touches the strip from above.
+    // Find the rotated edge Y
+    const re0 = rotPoly[0], re1 = rotPoly[1];
+    const rotEdgeY = (re0[1]+re1[1])/2;
+
+    // Translate so rotated edge midpoint lands on attachTop
+    const topOffX = attachTopX - rotEdgeMid[0];
+    const topOffY = attachTopY - rotEdgeY; // edge should sit exactly on strip top
+
+    const topPts = rotPoly.map(pt => [pt[0]+topOffX, pt[1]+topOffY]);
+
+    // The polygon hangs ABOVE the strip, so we need to flip it vertically
+    // (mirror around the attachment edge) so it opens upward.
+    const flipY = attachTopY; // the fold line
+    const topPtsFinal = topPts.map(pt => [pt[0], 2*flipY - pt[1]]);
+
+    drawPoly(topPtsFinal, 'rgba(79,195,247,0.2)', '#4fc3f7', 2.5);
+
+    // Fold line: top edge of face-0
+    ctx.beginPath();
+    ctx.moveTo(stripLeft, stripTop); ctx.lineTo(stripLeft+sideLen, stripTop);
+    ctx.setLineDash([5,4]);
+    ctx.strokeStyle = 'rgba(255,112,67,0.8)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // ── Bottom base: attached to BOTTOM edge of face-0 ───────────────
+    const attachBotX = stripLeft + sideLen / 2;
+    const attachBotY = stripTop + rectH;
+
+    const botOffX = attachBotX - rotEdgeMid[0];
+    const botOffY = attachBotY - rotEdgeY;
+    const botPtsRaw = rotPoly.map(pt => [pt[0]+botOffX, pt[1]+botOffY]);
+    // This time the polygon hangs BELOW the strip — keep as-is (no flip)
+    drawPoly(botPtsRaw, 'rgba(79,195,247,0.2)', '#4fc3f7', 2.5);
+
+    // Fold line: bottom edge of face-0
+    ctx.beginPath();
+    ctx.moveTo(stripLeft, stripTop+rectH); ctx.lineTo(stripLeft+sideLen, stripTop+rectH);
+    ctx.setLineDash([5,4]);
+    ctx.strokeStyle = 'rgba(255,112,67,0.8)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Labels
+    const topLabelY = topPtsFinal.reduce((min,pt)=>Math.min(min,pt[1]),Infinity) - 10;
+    drawLabel(attachTopX, topLabelY, 'قاعدة علوية', '#4fc3f7');
+    const botLabelY = botPtsRaw.reduce((max,pt)=>Math.max(max,pt[1]),-Infinity) + 14;
+    drawLabel(attachBotX, botLabelY, 'قاعدة سفلية', '#4fc3f7');
+    drawLabel(cx, cy, 'أوجه جانبية', '#f9a825');
+
+  } else {
+    // Folded state: show assembled prism as isometric-ish
+    const ease = smoothstep(p);
+    drawPrismAssembled(cx, cy, r, rectH, n, baseRot, ease);
+  }
+}
+
+function drawPrismAssembled(cx, cy, r, h, n, baseRot, ease) {
+  // Build 3D vertices for prism
+  const halfH = h * 0.4 * ease;
+  const base3D = [], top3D = [];
+  for (let i = 0; i < n; i++) {
+    const a = baseRot + (2*Math.PI*i/n);
+    base3D.push([Math.cos(a)*r, halfH, Math.sin(a)*r]);
+    top3D.push([Math.cos(a)*r, -halfH, Math.sin(a)*r]);
+  }
+
+  // Project
+  const projBot = base3D.map(([x,y,z]) => {
+    const [rx,ry,rz] = rotate3D(x, y, z);
+    return project(rx, ry, rz, cx, cy, 1);
+  });
+  const projTop = top3D.map(([x,y,z]) => {
+    const [rx,ry,rz] = rotate3D(x, y, z);
+    return project(rx, ry, rz, cx, cy, 1);
+  });
+
+  // Build faces
+  const faces3d = [];
+
+  // Side rectangular faces
+  for (let i = 0; i < n; i++) {
+    const t1 = projTop[i], t2 = projTop[(i+1)%n];
+    const b1 = projBot[i], b2 = projBot[(i+1)%n];
+    const depth = (t1[2]+t2[2]+b1[2]+b2[2])/4;
+    const hue = i/n;
+    faces3d.push({ pts:[t1,t2,b2,b1], depth, fill:'rgba(249,168,37,0.22)', stroke:'#f9a825', label:'وجه جانبي' });
+  }
+
+  // Top base
+  const topDepth = projTop.reduce((s,p)=>s+p[2],0)/n;
+  faces3d.push({ pts:[...projTop], depth: topDepth, fill:'rgba(79,195,247,0.28)', stroke:'#4fc3f7', label:'قاعدة علوية' });
+
+  // Bottom base
+  const botDepth = projBot.reduce((s,p)=>s+p[2],0)/n;
+  faces3d.push({ pts:[...projBot].reverse(), depth: botDepth, fill:'rgba(79,195,247,0.18)', stroke:'#4fc3f7', label:'قاعدة سفلية' });
+
+  // Sort back to front
+  faces3d.sort((a,b) => a.depth - b.depth);
+
+  faces3d.forEach(f => {
+    const pts = f.pts;
+    const v1x = pts[1][0]-pts[0][0], v1y = pts[1][1]-pts[0][1];
+    const v2x = pts[2][0]-pts[0][0], v2y = pts[2][1]-pts[0][1];
+    const cross = v1x*v2y - v1y*v2x;
+    if (cross < 0) return;
+
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    pts.slice(1).forEach(p => ctx.lineTo(p[0],p[1]));
+    ctx.closePath();
+    ctx.fillStyle = f.fill;
+    ctx.fill();
+    ctx.strokeStyle = f.stroke;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    if (ease > 0.9 && cross > 30) {
+      const lx = pts.reduce((s,p)=>s+p[0],0)/pts.length;
+      const ly = pts.reduce((s,p)=>s+p[1],0)/pts.length;
+      drawLabel(lx, ly, f.label, f.stroke);
+    }
+  });
+
+  if (ease > 0.9) {
+    drawLabel(cx, cy - halfH - r*0.4, 'منشور مكتمل ✓', '#4fc3f7');
+  }
+}
+
+// ─── Utils ─────────────────────────────────────────────────────────────────
+function smoothstep(t) {
+  return t * t * (3 - 2*t);
+}
+
+function drawLabel(x, y, text, color) {
+  ctx.font = `500 13px 'Tajawal', sans-serif`;
+  ctx.fillStyle = color || '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  // subtle shadow
+  ctx.shadowColor = 'rgba(0,0,0,0.8)';
+  ctx.shadowBlur = 4;
+  ctx.fillText(text, x, y);
+  ctx.shadowBlur = 0;
+}
+
+// ─── Init ──────────────────────────────────────────────────────────────────
+updateInfo();
+resizeCanvas();
+</script>
+</body>
+</html>
